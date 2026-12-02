@@ -16,67 +16,42 @@ int main() {
   int state = 0;
 
   for (const char& ch : GDRV_FILE) {
-    if (state == 0) {
-      if (ch == ',' || ch == ';') {
-        props.push_back(stack);
-        stack = "";
+    if (ch == ',' || ch == ';') {
+      switch (state) {
+        case 0:
+          props.push_back(stack);
+          break;
+        case 1:
+          user_info.push_back(stack);
 
-        if (ch == ';')  state = 1;
+          if (user_info.size() == props.size()) {
+            users_info.push_back(std::move(user_info));
 
-        continue;
+            user_info.clear();
+          }
+          break;
+        case 2:
+          percents.push_back(std::stoi(stack));
+          break;
+        case 3:
+         review.push_back(stack);
+
+          if (review.size() == users_info.size()) {
+            reviews.push_back(std::move(review));
+            
+            review.clear();
+          }
+          break;
       }
 
-      stack += ch;
+      stack = "";
+
+      if (ch == ';') state += 1;
+
+      continue;
     }
 
-    if (state == 1) {
-      if (ch == ',' || ch == ';') {
-        user_info.push_back(stack);
-        stack = "";
-
-        if (user_info.size() == props.size()) {
-          users_info.push_back(std::move(user_info));
-
-          user_info.clear();
-        }
-
-        if (ch == ';') state = 2;
-
-        continue;
-      }
-
-      stack += ch;
-    }
-
-    if (state == 2) {
-      if (ch == ',' || ch == ';') {
-        percents.push_back(std::stoi(stack));
-        stack = "";
-
-        if (ch == ';') state = 3;
-
-        continue;
-      }
-
-      stack += ch;
-    }
-
-    if (state == 3) {
-      if (ch == ',') {
-        review.push_back(stack);
-        stack = "";
-
-        if (review.size() == users_info.size()) {
-          reviews.push_back(std::move(review));
-
-          review.clear();
-        }
-
-        continue;
-      }
-
-      stack += ch;
-    }
+    stack += ch;
   }
 
   std::println("{}", props);

@@ -26,22 +26,26 @@ int main() {
       flat_vec.push_back(stack);
       stack = "";
 
-      switch (state) {
-        case 1:
-          if (user_info.size() == props.size()) {
-            users_info.push_back(std::move(user_info));
+      if (state == 1 || state == 3) {
+        std::vector<std::string>* flat;
+        std::vector<std::vector<std::string>>* vec;
+        size_t size_ref;
 
-            user_info.clear();
-          }
-          break;
-        case 3:
-          if (review.size() == users_info.size()) {
-            reviews.push_back(std::move(review));
-            
-            review.clear();
-          }
-          break;
-        default: break;
+        if (state == 1) {
+          flat = &user_info;
+          vec = &users_info;
+          size_ref = props.size();
+        } else {
+          flat = &review;
+          vec = &reviews;
+          size_ref = users_info.size();
+        }
+
+        if (flat->size() == size_ref) {
+          vec->push_back(std::move(*flat));
+
+          flat->clear();
+        }
       }
 
       if (ch == ';') state += 1;

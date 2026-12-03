@@ -4,31 +4,33 @@
 #include <print>
 #include <array>
 
-const std::string GDRV_FILE = "name,hardest_place;PlayerA,#5,PlayerB,,;10,15,20;A,,,B,A,B,";
+using namespace std;
+
+const string GDRV_FILE = "name,hardest_place;PlayerA,#5,PlayerB,,;10,15,20;A,,,B,A,B,";
 
 int main() {
-  std::vector<std::string> props;
-  std::string stack;
-  std::vector<std::vector<std::string>> users_info;
-  std::vector<std::string> user_info;
-  std::vector<std::vector<std::string>> reviews;
-  std::vector<std::string> review;
-  std::vector<std::string> percents;
+  vector<string> props;
+  string stack;
+  vector<vector<string>> users_info;
+  vector<string> user_info;
+  vector<vector<string>> reviews;
+  vector<string> review;
+  vector<string> percents;
   int state = 0;
 
-  const std::array<std::vector<std::string>*, 4> ARRS = {
+  const array<vector<string>*, 4> ARRS = {
     &props, &user_info, &percents, &review
   };
 
   for (const char& ch : GDRV_FILE) {
     if (ch == ',' || ch == ';') {
-      std::vector<std::string>& flat_vec = *ARRS.at(state);
+      vector<string>& flat_vec = *ARRS.at(state);
       flat_vec.push_back(stack);
       stack = "";
 
       if (state == 1 || state == 3) {
-        std::vector<std::string>* flat;
-        std::vector<std::vector<std::string>>* vec;
+        vector<string>* flat;
+        vector<vector<std::string>>* vec;
         size_t size_ref;
 
         if (state == 1) {
@@ -56,12 +58,12 @@ int main() {
     stack += ch;
   }
 
-  std::println("{}", props);
-  std::println("{}", users_info);
-  std::println("{}", percents);
-  std::println("{}", reviews);
+  println("{}", props);
+  println("{}", users_info);
+  println("{}", percents);
+  println("{}", reviews);
 
-  std::cout << GDRV_FILE << '\n';
+  cout << GDRV_FILE << '\n';
 
   return 0;
 }

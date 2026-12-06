@@ -3,10 +3,29 @@
 #include <vector>
 #include <print>
 #include <array>
+#include <format>
+#include <ranges>
 
 using namespace std;
 
 const string GDRV_FILE = "name,hardest_place;PlayerA,#5,PlayerB,,;10,15,20;A,,,B,A,B,";
+
+string split_with_comma(ranges::input_range auto&& arr, bool skip_when_comma = false) {
+  string res;
+
+  for (const string str : arr) {
+    if (skip_when_comma) {
+      if (str == "") {
+        res += ',';
+        continue;
+      }
+    }
+    if (!res.empty()) res += ',';
+    res += (str == "") ? "," : str;
+  }
+
+  return res;
+}
 
 struct GDRV_Content {
   vector<string> props;
@@ -64,6 +83,15 @@ struct GDRV_Content {
 
     return res;
   }
+
+  string serializate() {
+  return format("{};{};{};{},",
+        split_with_comma(this->props),
+        split_with_comma(this->users_info | views::join),
+        split_with_comma(this->percents),
+        split_with_comma(this->reviews | views::join, true)
+    );
+  }
 };
 
 int main() {
@@ -75,6 +103,8 @@ int main() {
   println("{}", file.reviews);
 
   cout << GDRV_FILE << '\n';
+  cout << file.serializate() << '\n';
+  cout << (file.serializate() == GDRV_FILE) << '\n';
 
   return 0;
 }
